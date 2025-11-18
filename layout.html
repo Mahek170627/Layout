@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Recode Aurora Dashboard</title>
+<style>
+  /* ===== GLOBAL ===== */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+  }
+
+  body {
+    display: flex;
+    height: 100vh;
+    background: linear-gradient(45deg, #ff6ec4, #7873f5, #42e695, #f0c27b);
+    background-size: 800% 800%;
+    animation: bgShift 20s ease infinite;
+    color: #fff;
+    overflow: hidden;
+    transition: background 1s ease;
+  }
+
+  @keyframes bgShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: 250px;
+    background: rgba(0,0,0,0.25);
+    backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(255,255,255,0.2);
+    transition: width 0.4s ease;
+    position: relative;
+  }
+
+  .sidebar.closed {
+    width: 80px;
+  }
+
+  .sidebar h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px; /* space between logo and text */
+    padding: 22px 0;
+    font-size: 1.6rem;
+    background: linear-gradient(90deg, #ff6ec4, #42e695);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(255,255,255,0.3);
+  }
+
+  .sidebar-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    object-fit: cover;
+    box-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+    animation: pulseGlow 3s infinite alternate;
+  }
+
+  .menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 0;
+  }
+
+  .menu a {
+    color: #fff;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+    text-shadow: 0 0 4px #fff;
+  }
+
+  .menu a:hover {
+    color: #ff00ff;
+    border-left: 3px solid #00ffff;
+    text-shadow: 0 0 12px #ff00ff, 0 0 18px #00ffff;
+    transform: translateX(6px);
+  }
+
+  .locked {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* ===== SIDEBAR TOGGLE ===== */
+  .toggle-btn {
+    position: absolute;
+    top: 20px;
+    right: -15px;
+    background: linear-gradient(90deg, #ff6ec4, #42e695);
+    color: #000;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.4s;
+    font-weight: bold;
+    box-shadow: 0 0 15px rgba(255,0,255,0.6);
+  }
+
+  .toggle-btn:hover {
+    transform: rotate(90deg);
+    background: linear-gradient(90deg, #42e695, #ff6ec4);
+  }
+
+  /* ===== MAIN ===== */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 40px;
+    transition: all 0.4s ease;
+  }
+
+  .header {
+    background: linear-gradient(90deg, #ff6ec4, #42e695);
+    color: #fff;
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 25px rgba(255,0,255,0.3);
+    animation: fadeIn 1s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== PROFILE SECTION ===== */
+  .profile-section {
+    background: rgba(0,0,0,0.25);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 4px 30px rgba(255,0,255,0.25);
+    display: flex;
+    gap: 25px;
+    align-items: center;
+    transition: 0.4s;
+  }
+
+  .profile-section:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 30px rgba(255,0,255,0.4);
+  }
+
+  .profile-section img {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid transparent;
+    background: linear-gradient(90deg, #ff6ec4, #42e695);
+    box-shadow: 0 0 20px #ff00ff, 0 0 40px #00ffff;
+    animation: pulseGlow 3s infinite alternate;
+  }
+
+  @keyframes pulseGlow {
+    0% { box-shadow: 0 0 20px #ff00ff, 0 0 40px #00ffff; }
+    50% { box-shadow: 0 0 40px #00ffff, 0 0 60px #ff00ff; }
+    100% { box-shadow: 0 0 20px #ff00ff, 0 0 40px #00ffff; }
+  }
+
+  .info {
+    flex: 1;
+  }
+
+  .info input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    outline: none;
+    transition: 0.3s;
+  }
+
+  .info input:focus {
+    background: rgba(255,255,255,0.2);
+    box-shadow: 0 0 10px #ff00ff, 0 0 15px #00ffff;
+  }
+
+  button {
+    background: linear-gradient(90deg, #ff6ec4, #42e695);
+    color: #fff;
+    font-weight: bold;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 0 10px #ff6ec4, 0 0 20px #42e695;
+  }
+
+  button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px #ff6ec4, 0 0 40px #42e695, 0 0 60px #ff6ec4;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    color: #eee;
+  }
+
+  footer a {
+    color: #ff00ff;
+    text-decoration: none;
+    margin: 0 10px;
+    transition: 0.3s;
+  }
+
+  footer a:hover {
+    color: #00ffff;
+  }
+
+  /* ===== DARK MODE ===== */
+  body.dark {
+    background: linear-gradient(135deg, #1a1a1a, #2d2d2d, #444);
+  }
+
+  .dark .header {
+    background: linear-gradient(90deg, #ff9966, #ff5e62);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    body {
+      flex-direction: column;
+    }
+
+    .sidebar {
+      width: 100%;
+      height: auto;
+    }
+
+    .main {
+      padding: 20px;
+    }
+
+    .profile-section {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .profile-section img {
+      margin-bottom: 15px;
+    }
+  }
+
+  /* ===== THEME TOGGLE ===== */
+  .theme-toggle {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    background: linear-gradient(90deg, #ff6ec4, #42e695);
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 3px 15px rgba(255,0,255,0.5);
+    transition: all 0.3s ease;
+    z-index: 10;
+  }
+
+  .theme-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 5px 20px rgba(0,255,255,0.7);
+  }
+</style>
+</head>
+<body>
+
+<!-- Theme Toggle -->
+<button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <div class="toggle-btn" id="toggleBtn">☰</div>
+  <h2>
+    <img src="https://images.unsplash.com/photo-1607746882042-944635dfe10e?crop=faces&fit=crop&w=50&h=50" 
+         alt="Profile Logo" class="sidebar-logo">
+    Aurora
+  </h2>
+  <div class="menu">
+    <a href="#"><i>🧠</i> Machine Learning</a>
+    <a href="#"><i>💻</i> Web Developer</a>
+    <a href="#"><i>🎨</i> Creative Designer</a>
+    <a href="#"><i>📊</i> Data Visualizer</a>
+    <a href="#"><i>⚙️</i> DevOps Engineer</a>
+    <a href="#" class="locked"><i>🔒</i> Pro Access</a>
+  </div>
+</div>
+
+<!-- Main Section -->
+<div class="main">
+  <div class="header">
+    <h2>🌸 Aurora Dashboard</h2>
+    <p>Welcome, <strong>Luna Carter</strong> — Your personal control panel for creativity, code, and color.</p>
+  </div>
+
+  <div class="profile-section">
+    <img src="https://images.unsplash.com/photo-1607746882042-944635dfe10e?crop=faces&fit=crop&w=300&h=300" alt="Profile Photo">
+    <div class="info">
+      <input type="text" value="Luna" placeholder="First Name">
+      <input type="text" value="Carter" placeholder="Last Name">
+      <input type="text" value="Los Angeles" placeholder="City">
+      <input type="text" value="90001" placeholder="Postal Code">
+      <input type="email" value="luna.carter@auroradash.io" placeholder="Email">
+      <input type="text" value="+1 213-555-0179" placeholder="Phone">
+      <input type="password" value="********" placeholder="Password">
+      <button>Save Profile</button>
+    </div>
+  </div>
+
+  <footer>
+    <p><a href="#">Terms</a> | <a href="#">Privacy</a> | <a href="#">Contact</a></p>
+  </footer>
+</div>
+
+<script>
+  // Sidebar toggle
+  const sidebar = document.getElementById("sidebar");
+  const toggleBtn = document.getElementById("toggleBtn");
+  toggleBtn.addEventListener("click", () => {
+    sidebar.classList.toggle("closed");
+  });
+
+  // Theme toggle
+  const themeToggle = document.getElementById("themeToggle");
+  themeToggle.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    themeToggle.textContent = document.body.classList.contains("dark")
+      ? "☀️ Light Mode";
+  });
+</script>
+</body>
+</html>
+
